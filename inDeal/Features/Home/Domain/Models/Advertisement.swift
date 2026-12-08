@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Advertisement: Identifiable {
+struct Advertisement: Identifiable, Equatable {
     let id: UUID
     let title: String
     let description: String

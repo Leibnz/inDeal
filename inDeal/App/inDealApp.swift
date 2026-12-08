@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct inDealApp: App {
+    
+    @State private var homeViewModel = HomeViewModel(repository: LocalAdvertisementRepository())
+    
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            HomeView(viewModel: homeViewModel)
         }
     }
 }
