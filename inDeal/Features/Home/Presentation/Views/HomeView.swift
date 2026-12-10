@@ -65,12 +65,12 @@ private extension HomeView {
     var searchContent: some View {
         switch viewModel.searchState {
         case .idle:
-            EmptyView()
+            recommendationsSection
             
         case .results(let advertisements):
             LazyVStack(spacing: 12) {
                 ForEach(advertisements) { advertisement in
-                    advertisementRow(advertisement)
+                    AdvertisementCardView(advertisement: advertisement)
                 }
             }
             
@@ -83,18 +83,24 @@ private extension HomeView {
         }
     }
     
-    func advertisementRow(_ advertisement: Advertisement) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(advertisement.title)
-                .font(.headline)
-            
-            Text(advertisement.price, format: .currency(code: "RUB"))
-                .font(.subheadline)
-                .fontWeight(.semibold)
+    @ViewBuilder
+    var recommendationsSection: some View {
+        let advertisements = viewModel.recommendedAdvertisements
+        
+        if !advertisements.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Рекомендации")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
+                
+                LazyVStack(spacing: 12) {
+                    ForEach(advertisements) { advertisement in
+                        AdvertisementCardView(advertisement: advertisement)
+                    }
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -104,4 +110,5 @@ private extension HomeView {
             repository: LocalAdvertisementRepository()
         )
     )
+    .environment(\.dynamicTypeSize, .accessibility3)
 }
