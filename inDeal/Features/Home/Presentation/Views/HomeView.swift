@@ -65,7 +65,7 @@ private extension HomeView {
     var searchContent: some View {
         switch viewModel.searchState {
         case .idle:
-            recommendatiobsSection
+            recommendationsSection
             
         case .results(let advertisements):
             LazyVStack(spacing: 12) {
@@ -84,7 +84,7 @@ private extension HomeView {
     }
     
     @ViewBuilder
-    var recommendatiobsSection: some View {
+    var recommendationsSection: some View {
         let advertisements = viewModel.recommendedAdvertisements
         
         if !advertisements.isEmpty {
