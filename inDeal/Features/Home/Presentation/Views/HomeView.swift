@@ -25,8 +25,9 @@ struct HomeView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 16)
-                .navigationTitle("Главная")
             }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle("Главная")
         }
     }
 }
@@ -41,7 +42,7 @@ private extension HomeView {
                 .foregroundStyle(.secondary)
             
             TextField(
-                "Найти на inDeal",
+                "Поиск по объявлениям",
                 text: $viewModel.searchAdvertisement
             )
             .submitLabel(.search)
@@ -65,15 +66,13 @@ private extension HomeView {
         switch viewModel.searchState {
         case .idle:
             EmptyView()
+            
         case .results(let advertisements):
-            ScrollView {
-                LazyVStack(spacing: 12) {
-                    ForEach(advertisements) { advertisement in
-                        advertisementRow(advertisement)
-                    }
+            LazyVStack(spacing: 12) {
+                ForEach(advertisements) { advertisement in
+                    advertisementRow(advertisement)
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
             
         case .empty:
             ContentUnavailableView(
