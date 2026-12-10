@@ -19,6 +19,10 @@ final class HomeViewModel {
         self.advertisements = repository.fetchAdvertisements()
     }
     
+    var recommendedAdvertisements: [Advertisement] {
+        Array(advertisements.prefix(3))
+    }
+    
     var searchState: HomeSearchState {
         let query = searchAdvertisement.trimmingCharacters(
             in: .whitespacesAndNewlines

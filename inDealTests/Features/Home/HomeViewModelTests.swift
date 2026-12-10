@@ -5,6 +5,7 @@
 //  Created by Andrew on 06.12.2026.
 //
 
+import Foundation
 import Testing
 @testable import inDeal
 
@@ -164,5 +165,116 @@ struct HomeViewModelTests {
         
         // Assert
         #expect(sut.searchState == .empty)
+    }
+    
+    @Test("Recommendations return first three advertisements in order")
+    func recommendationsReturnFirstThreeAdvertisements() {
+        // Arrange
+        let advertisements = (1...5).map { index in
+            Advertisement(
+                id: UUID(),
+                title: "Product \(index)",
+                description: "Description",
+                price: Double(index * 100)
+            )
+        }
+        
+        let repository = MockAdvertisementRepository(advertisements: advertisements)
+        
+        let sut = HomeViewModel(repository: repository)
+        
+        // Act
+        let result = sut.recommendedAdvertisements
+        
+        // Assert
+        #expect(result.count == 3)
+        
+        #expect(result.map(\.id) == [
+            advertisements[0].id,
+            advertisements[1].id,
+            advertisements[2].id
+        ])
+    }
+    
+    @Test("Recommendations return all available advertisements")
+    func recommendationsReturnAllAvailableAdvertisements() {
+        // Arrange
+        let advertisements = [phone, laptop]
+
+        let repository = MockAdvertisementRepository(
+            advertisements: advertisements
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        // Act
+        let result = sut.recommendedAdvertisements
+
+        // Assert
+        #expect(result == advertisements)
+    }
+    
+    @Test("Empty repository returns no recommendations")
+    func emptyRepositoryReturnsNoRecommendations() {
+        // Arrange
+        let repository = MockAdvertisementRepository(advertisements: [])
+        
+        let sut = HomeViewModel(repository: repository)
+        
+        // Act
+        let result = sut.recommendedAdvertisements
+        
+        // Assert
+        #expect(result.isEmpty)
+    }
+    
+    @Test(
+        "Clearing search restores recommendations",
+        arguments: ["", "   ", "\n", "\t"]
+    )
+    func clearingSearchRestoresRecommendations(query: String) {
+        // Arrange
+        let sut = makeSUT()
+        let initialRecommendations = sut.recommendedAdvertisements
+
+        // Act — search
+        sut.searchAdvertisement = "iPhone"
+
+        // Assert
+        #expect(sut.searchState == .results([phone]))
+
+        // Act — clear search
+        sut.searchAdvertisement = query
+
+        // Assert
+        #expect(sut.searchState == .idle)
+        #expect(sut.recommendedAdvertisements == initialRecommendations)
+    }
+    
+    @Test("Search includes advertisements outside recommendations")
+    func searchIncludesAdvertisementsOutsideRecommendations() {
+        // Arrange
+        let advertisements = (1...5).map { index in
+            Advertisement(
+                id: UUID(),
+                title: "Product \(index)",
+                description: "",
+                price: 100
+            )
+        }
+
+        let repository = MockAdvertisementRepository(
+            advertisements: advertisements
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        // Act
+        sut.searchAdvertisement = "Product 5"
+
+        // Assert
+        #expect(
+            sut.searchState == .results([advertisements[4]])
+        )
     }
 }
