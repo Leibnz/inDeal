@@ -66,6 +66,7 @@ private extension HomeView {
         switch viewModel.searchState {
         case .idle:
             recommendationsSection
+            categoriesSection
             
         case .results(let advertisements):
             LazyVStack(spacing: 12) {
@@ -102,13 +103,54 @@ private extension HomeView {
             }
         }
     }
+    
+    @ViewBuilder
+    var categoriesSection: some View {
+        let categories = viewModel.availableCategories
+        
+        if !categories.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Категории")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
+                
+                ForEach(categories) { category in
+                    NavigationLink {
+                        CategoryView(
+                            category: category,
+                            advertisements: viewModel.advertisements(for: category)
+                        )
+                    } label: {
+                        categoryRow(category)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+    
+    func categoryRow(_ category: AdvertisementCategory) -> some View {
+        HStack(spacing: 12) {
+            Text(category.title)
+                .font(.headline)
+                .multilineTextAlignment(.leading)
+
+            Spacer()
+
+            Image(systemName: "chevron.right")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+        .contentShape(Rectangle())
+    }
 }
 
 #Preview {
-    HomeView(
-        viewModel: HomeViewModel(
-            repository: LocalAdvertisementRepository()
-        )
-    )
+    HomeView(viewModel: HomeViewModel(repository: LocalAdvertisementRepository()))
     .environment(\.dynamicTypeSize, .accessibility3)
 }
