@@ -175,7 +175,8 @@ struct HomeViewModelTests {
                 id: UUID(),
                 title: "Product \(index)",
                 description: "Description",
-                price: Double(index * 100)
+                price: Double(index * 100),
+                category: .smartphones
             )
         }
         
@@ -259,7 +260,8 @@ struct HomeViewModelTests {
                 id: UUID(),
                 title: "Product \(index)",
                 description: "",
-                price: 100
+                price: 100,
+                category: .smartphones
             )
         }
 
@@ -276,5 +278,144 @@ struct HomeViewModelTests {
         #expect(
             sut.searchState == .results([advertisements[4]])
         )
+    }
+    
+    @Test("Available categories contain all catalog categories")
+    func availableCategoriesContainsCatalogCategories() {
+        // Arrange
+        let repository = MockAdvertisementRepository(advertisements: [
+            AdvertisementFixtures.phone,
+            AdvertisementFixtures.laptop,
+            AdvertisementFixtures.headphones
+        ])
+        
+        let sut = HomeViewModel(repository: repository)
+        
+        // Act
+        let result = sut.availableCategories
+        
+        // Assert
+        #expect(result == [.smartphones, .computers, .accessories])
+    }
+    
+    @Test("Available categories are unique")
+    func availableCategoriesAreUnique() {
+        // Arrange
+        let repository = MockAdvertisementRepository(advertisements: [
+            AdvertisementFixtures.phone,
+            AdvertisementFixtures.secondPhone,
+            AdvertisementFixtures.laptop
+        ])
+        
+        let sut = HomeViewModel(repository: repository)
+        
+        // Act
+        let result = sut.availableCategories
+        
+        // Assert
+        #expect(result == [.smartphones, .computers])
+    }
+    
+    @Test("Available categories preserve predefined order")
+    func availableCategoriesPreserveOrder() {
+        // Arrange
+        let repository = MockAdvertisementRepository(
+            advertisements: [
+                AdvertisementFixtures.headphones,
+                AdvertisementFixtures.laptop,
+                AdvertisementFixtures.phone
+            ]
+        )
+        
+        let sut = HomeViewModel(repository: repository)
+
+        // Assert
+        #expect(sut.availableCategories == [
+            .smartphones,
+            .computers,
+            .accessories
+        ])
+    }
+    
+    @Test("Empty catalog returns no categories")
+    func emptyCatalogReturnsNoCategories() {
+        // Arrange
+        let repository = MockAdvertisementRepository(
+            advertisements: []
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        // Assert
+        #expect(sut.availableCategories.isEmpty)
+    }
+    
+    @Test("Advertisements are filtered by selected category")
+    func advertisementsAreFilteredByCategory() {
+        // Arrange
+        let phone = AdvertisementFixtures.phone
+        let secondPhone = AdvertisementFixtures.secondPhone
+        let laptop = AdvertisementFixtures.laptop
+
+        let repository = MockAdvertisementRepository(
+            advertisements: [phone, laptop, secondPhone]
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        // Act
+        let result = sut.advertisements(for: .smartphones)
+
+        // Assert
+        #expect(result == [phone, secondPhone])
+    }
+    
+    @Test("Category without advertisements returns empty array")
+    func categoryWithoutAdvertisementsReturnsEmpty() {
+        // Arrange
+        let repository = MockAdvertisementRepository(
+            advertisements: [
+                AdvertisementFixtures.phone
+            ]
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        // Act
+        let result = sut.advertisements(for: .computers)
+
+        // Assert
+        #expect(result.isEmpty)
+    }
+    
+    @Test("Advertisements match selected category", arguments: AdvertisementCategory.allCases)
+    func advertisementsMatchSelectedCategory(category: AdvertisementCategory) {
+        // Arrange
+        let phone = AdvertisementFixtures.phone
+        let laptop = AdvertisementFixtures.laptop
+        let headphones = AdvertisementFixtures.headphones
+
+        let repository = MockAdvertisementRepository(
+            advertisements: [phone, laptop, headphones]
+        )
+
+        let sut = HomeViewModel(repository: repository)
+
+        let expected: [Advertisement]
+
+        switch category {
+        case .smartphones:
+            expected = [phone]
+        case .computers:
+            expected = [laptop]
+        case .accessories:
+            expected = [headphones]
+        }
+
+        // Act
+        let result = sut.advertisements(for: category)
+
+        // Assert
+        #expect(result == expected)
     }
 }

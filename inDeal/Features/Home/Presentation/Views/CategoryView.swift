@@ -30,3 +30,21 @@ struct CategoryView: View {
         }
     }
 }
+
+#Preview("Category — Dynamic Type") {
+    NavigationStack {
+        CategoryView(
+            category: .smartphones,
+            advertisements: [
+                Advertisement(
+                    id: UUID(),
+                    title: "iPhone 17 Pro",
+                    description: "Phone",
+                    price: 950,
+                    category: .smartphones
+                )
+            ]
+        )
+    }
+    .environment(\.dynamicTypeSize, .accessibility3)
+}
