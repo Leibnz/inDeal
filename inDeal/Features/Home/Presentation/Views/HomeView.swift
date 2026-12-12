@@ -11,6 +11,16 @@ struct HomeView: View {
     
     @State private var viewModel: HomeViewModel
     
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
+
+    private var categoryColumns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: 12),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 3
+        )
+    }
+    
     init(viewModel: HomeViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
@@ -115,38 +125,24 @@ private extension HomeView {
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
                 
-                ForEach(categories) { category in
-                    NavigationLink {
-                        CategoryView(
-                            category: category,
-                            advertisements: viewModel.advertisements(for: category)
-                        )
-                    } label: {
-                        categoryRow(category)
+                LazyVGrid(
+                    columns: categoryColumns,
+                    spacing: 12
+                ) {
+                    ForEach(categories) { category in
+                        NavigationLink {
+                            CategoryView(
+                                category: category,
+                                advertisements: viewModel.advertisements(for: category)
+                            )
+                        } label: {
+                            CategoryCardView(category: category)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
-    }
-    
-    func categoryRow(_ category: AdvertisementCategory) -> some View {
-        HStack(spacing: 12) {
-            Text(category.title)
-                .font(.headline)
-                .multilineTextAlignment(.leading)
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-        .contentShape(Rectangle())
     }
 }
 
