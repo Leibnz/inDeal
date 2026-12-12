@@ -19,9 +19,29 @@ final class HomeViewModel {
         self.advertisements = repository.fetchAdvertisements()
     }
     
+    // MARK: - Recommendations
+    
     var recommendedAdvertisements: [Advertisement] {
         Array(advertisements.prefix(3))
     }
+    
+    // MARK: - Categories
+    
+    var availableCategories: [AdvertisementCategory] {
+        let categories = Set(advertisements.map(\.category))
+        
+        return AdvertisementCategory.allCases.filter {
+            categories.contains($0)
+        }
+    }
+    
+    func advertisements(for category: AdvertisementCategory) -> [Advertisement] {
+        advertisements.filter {
+            $0.category == category
+        }
+    }
+    
+    // MARK: - Search
     
     var searchState: HomeSearchState {
         let query = searchAdvertisement.trimmingCharacters(

@@ -14,31 +14,36 @@ final class LocalAdvertisementRepository: AdvertisementRepository {
             id: UUID(),
             title: "iPhone 17 Pro",
             description: "Phone",
-            price: 950
+            price: 950,
+            category: .smartphones
         ),
         Advertisement(
             id: UUID(),
             title: "MacBook Pro M5",
             description: "Laptop",
-            price: 1800
+            price: 1800,
+            category: .computers
         ),
         Advertisement(
             id: UUID(),
             title: "iPhone 16",
             description: "Phone",
-            price: 650
+            price: 650,
+            category: .smartphones
         ),
         Advertisement(
             id: UUID(),
             title: "Apple Watch",
             description: "Smartwatch",
-            price: 250
+            price: 250,
+            category: .accessories
         ),
         Advertisement(
             id: UUID(),
             title: "AirPods Pro",
             description: "Headphones",
-            price: 200
+            price: 200,
+            category: .accessories
         )
     ]
     

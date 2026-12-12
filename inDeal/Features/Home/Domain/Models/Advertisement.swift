@@ -12,4 +12,5 @@ struct Advertisement: Identifiable, Equatable {
     let title: String
     let description: String
     let price: Double
+    let category: AdvertisementCategory
 }

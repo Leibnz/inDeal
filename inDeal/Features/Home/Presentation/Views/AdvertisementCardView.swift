@@ -32,7 +32,8 @@ struct AdvertisementCardView: View {
             id: UUID(),
             title: "iPhone 17 Pro",
             description: "Phone",
-            price: 950
+            price: 950,
+            category: .smartphones
         )
     )
     .padding()

@@ -15,7 +15,8 @@ enum AdvertisementFixtures {
             id: UUID(),
             title: "iPhone",
             description: "Smartphone",
-            price: 100
+            price: 100,
+            category: .smartphones
         )
     }
 
@@ -24,7 +25,28 @@ enum AdvertisementFixtures {
             id: UUID(),
             title: "MacBook",
             description: "Laptop",
-            price: 200
+            price: 200,
+            category: .computers
+        )
+    }
+    
+    static var headphones: Advertisement {
+        Advertisement(
+            id: UUID(),
+            title: "AirPods",
+            description: "Headphones",
+            price: 50,
+            category: .accessories
+        )
+    }
+
+    static var secondPhone: Advertisement {
+        Advertisement(
+            id: UUID(),
+            title: "iPhone 16",
+            description: "Smartphone",
+            price: 150,
+            category: .smartphones
         )
     }
 }
